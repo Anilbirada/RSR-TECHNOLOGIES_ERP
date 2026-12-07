@@ -2105,6 +2105,17 @@ table.data-table tbody tr:hover {
   }
 }
 
+@media (max-width: 860px) {
+  .inst-desktop-nav {
+    display: none !important;
+  }
+  .inst-mobile-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 768px) {
   .topbar {
     height: auto;

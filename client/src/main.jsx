@@ -8,7 +8,7 @@ import {
   Filter, Download, MoreHorizontal, ClipboardList, ChartNoAxesCombined,
   Building2, Boxes, ShieldCheck, Check, AlertCircle, Eye, EyeOff, ChevronRight,
   Activity, Layers, Award, Sparkles, MapPin, Phone, Mail, FileSpreadsheet,
-  Lock, User, Building, ArrowRight
+  Lock, User, Building, ArrowRight, BookOpen
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip,
@@ -19,6 +19,8 @@ import AnimatedHeroSection from './components/AnimatedHeroSection.jsx';
 import StaffManagementModule from './components/StaffManagementModule.jsx';
 import DesignerWorkspace from './components/DesignerWorkspace.jsx';
 import WorkerWorkbench from './components/WorkerWorkbench.jsx';
+import InstitutePublicSite from './components/InstitutePublicSite.jsx';
+import InstituteCmsModule from './components/InstituteCmsModule.jsx';
 
 const API = import.meta.env.VITE_API_URL || '/api';
 const IS_DEMO_ENABLED = import.meta.env.VITE_DEMO_MODE === 'true' || (!import.meta.env.PROD && import.meta.env.VITE_DEMO_MODE !== 'false' && import.meta.env.VITE_APP_ENV !== 'production');
@@ -27,6 +29,7 @@ const IS_DEMO_ENABLED = import.meta.env.VITE_DEMO_MODE === 'true' || (!import.me
 const nav = [
   ['CORE & GROWTH', [
     ['Dashboard', LayoutDashboard],
+    ['Institute CMS', BookOpen],
     ['Leads & CRM', Target],
     ['Customers', Users]
   ]],
@@ -137,6 +140,7 @@ function App() {
   ]);
 
   // Auth State (3D Flip Animation & Forms)
+  const [showPortalAuth, setShowPortalAuth] = useState(false);
   const [isSignup, setIsSignup] = useState(false);
   const [flipAnim, setFlipAnim] = useState('');
   const [login, setLogin] = useState({ email: IS_DEMO_ENABLED ? 'admin@trivector.com' : '', password: '' });
@@ -393,31 +397,46 @@ function App() {
 
   // ----------------- LOGIN & SIGNUP SCREEN (3D FLIP CARD) -----------------
   if (!token || !user) {
+    if (!showPortalAuth) {
+      return <InstitutePublicSite apiBase={API} onOpenPortal={() => setShowPortalAuth(true)} />;
+    }
     const pwdStrength = getPasswordStrength(signup.password);
 
     return (
       <div className="auth-page">
-        {/* Left Hero Pane with Animated Industrial Photography & Carousel Showcase */}
+        {/* Left Hero Pane with Animated IT & AI Showcase */}
         <AnimatedHeroSection />
 
         {/* Right Form Pane with 3D Flip Card Container */}
         <div className="auth-form-pane">
+          <div style={{ maxWidth: 460, width: '100%', marginBottom: 10 }}>
+            <button
+              type="button"
+              onClick={() => setShowPortalAuth(false)}
+              style={{
+                background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8,
+                padding: '6px 12px', fontSize: 12, fontWeight: 700, color: '#334155', cursor: 'pointer',
+              }}
+            >
+              ← Back to RSR Technologies Website
+            </button>
+          </div>
           <div className="auth-flip-viewport">
             <div className={`auth-card-3d ${isSignup ? 'flipped' : ''} ${flipAnim}`}>
 
               {!isSignup ? (
                 /* FRONT FACE: SIGN IN FORM */
                 <div className="auth-card-face auth-card-front">
-                  {/* Subtle Industrial Photographic Header Banner */}
+                  {/* Technology Header Banner */}
                   <div className="auth-card-photo-banner">
                     <img
-                      src="/images/industrial/smart-factory.webp"
-                      alt="RSR Technologies Enterprise Software"
+                      src="/images/tech/ai-neural-network.svg"
+                      alt="RSR Technologies Information Sciences & IT Training"
                       className="auth-card-banner-img"
                     />
                     <div className="auth-card-banner-overlay">
-                      <span className="banner-tag">SECURE ENTERPRISE ACCESS</span>
-                      <span className="banner-sub">INDUSTRY 4.0 · ROBOTICS · CONTROL SYSTEMS</span>
+                      <span className="banner-tag">STUDENT & ADMIN PORTAL</span>
+                      <span className="banner-sub">INFORMATION SCIENCES · AI & IT TRAINING</span>
                     </div>
                   </div>
 
@@ -1104,6 +1123,11 @@ function App() {
               refresh={() => loadPage(page)}
               notify={notify}
               user={user}
+            />
+          ) : page === 'Institute CMS' ? (
+            <InstituteCmsModule
+              request={request}
+              notify={notify}
             />
           ) : page === 'Delivery & Fulfilment' ? (
             <FulfilmentModule
