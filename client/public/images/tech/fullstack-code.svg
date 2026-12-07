@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg5)"/>
+  <rect x="140" y="90" width="520" height="320" rx="16" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="170" cy="118" r="6" fill="#EF4444"/><circle cx="192" cy="118" r="6" fill="#F59E0B"/><circle cx="214" cy="118" r="6" fill="#10B981"/>
+  <g font-family="monospace" font-size="15" fill="#93C5FD">
+    <text x="175" y="170">const rsrPlatform = await AI.initialize({</text>
+    <text x="200" y="205" fill="#34D399">architecture: "Full-Stack Cloud Native",</text>
+    <text x="200" y="240" fill="#A855F7">intelligence: "Generative AI &amp; ML",</text>
+    <text x="200" y="275" fill="#38BDF8">automation: "Enterprise Workflows"</text>
+    <text x="175" y="310">});</text>
+  </g>
+  <rect x="175" y="335" width="12" height="22" fill="#38BDF8">
+    <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>
+  </rect>
+</svg>

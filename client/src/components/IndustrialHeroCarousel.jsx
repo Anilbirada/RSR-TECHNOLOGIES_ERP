@@ -2,46 +2,46 @@ import React, { useState, useEffect, useRef } from 'react';
 
 export const INDUSTRIAL_SLIDES = [
   {
-    src: '/images/industrial/smart-factory.webp',
-    alt: 'Smart Factory Manufacturing Facility',
-    title: 'Industry 4.0 Smart Facility',
-    tag: 'CONNECTED SHOPFLOOR',
-    category: 'Advanced Manufacturing'
+    src: '/images/tech/ai-neural-network.svg',
+    alt: 'Artificial Intelligence and Neural Networks',
+    title: 'AI & Machine Learning',
+    tag: 'NEURAL NETWORKS & DEEP LEARNING',
+    category: 'Artificial Intelligence'
   },
   {
-    src: '/images/industrial/industrial-robotics.webp',
-    alt: 'Industrial Robotics and Automation Cell',
-    title: 'Precision Robotic Systems',
-    tag: '6-AXIS ARTICULATED',
-    category: 'Robotics & Drives'
+    src: '/images/tech/generative-ai-llm.svg',
+    alt: 'Generative AI and Large Language Models',
+    title: 'Generative AI Solutions',
+    tag: 'ENTERPRISE LLM & RAG',
+    category: 'Generative AI'
   },
   {
-    src: '/images/industrial/plc-control-panel.webp',
-    alt: 'Industrial PLC & MCC Cabinets',
-    title: 'PLC Control & Automation Cabinets',
-    tag: 'IEC 61439 STANDARD',
-    category: 'Control Engineering'
+    src: '/images/tech/fullstack-code.svg',
+    alt: 'Full-Stack Software Development',
+    title: 'Full-Stack Engineering',
+    tag: 'CLOUD-NATIVE ARCHITECTURE',
+    category: 'Software Development'
   },
   {
-    src: '/images/industrial/manufacturing-line.webp',
-    alt: 'High-Throughput Production Cell',
-    title: 'Synchronized Assembly Lines',
-    tag: 'CONTINUOUS OPERATIONS',
-    category: 'Shopfloor Automation'
+    src: '/images/tech/cloud-infrastructure.svg',
+    alt: 'Cloud Computing and Microservices',
+    title: 'Cloud & API Microservices',
+    tag: 'SCALABLE INFRASTRUCTURE',
+    category: 'Cloud Computing'
   },
   {
-    src: '/images/industrial/warehouse-operations.webp',
-    alt: 'Multi-Site Logistics and Warehousing',
-    title: 'Multi-Site Logistics & Dispatch',
-    tag: 'AUTOMATED MATERIAL FLOW',
-    category: 'Fulfilment & ERP'
+    src: '/images/tech/cybersecurity-shield.svg',
+    alt: 'Cybersecurity and Data Protection',
+    title: 'Enterprise Cybersecurity',
+    tag: 'ZERO-TRUST ARCHITECTURE',
+    category: 'Security & Compliance'
   },
   {
-    src: '/images/industrial/electrical-engineering.webp',
-    alt: 'Engineering & Quality Assurance',
-    title: 'Precision Engineering & Commissioning',
-    tag: 'FIELD TESTED & PROVEN',
-    category: 'Systems Engineering'
+    src: '/images/tech/data-analytics.svg',
+    alt: 'Data Science and Business Analytics',
+    title: 'Data Science & Automation',
+    tag: 'INTELLIGENT WORKFLOWS',
+    category: 'Digital Transformation'
   }
 ];
 

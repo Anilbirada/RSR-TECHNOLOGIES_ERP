@@ -3,30 +3,30 @@ import React from 'react';
 export const FEATURE_CARDS_DATA = [
   {
     id: 'card-automation',
-    title: 'Industrial Automation',
-    tagline: 'Complete automation operations.',
-    badge: 'PLC / VFD / SCADA',
-    image: '/images/industrial/plc-control-panel.webp',
+    title: 'Full-Stack & Cloud',
+    tagline: 'Scalable enterprise software & APIs.',
+    badge: 'CLOUD / MICROSERVICES',
+    image: '/images/tech/cloud-infrastructure.svg',
     accent: '#38BDF8',
     delay: '0.1s',
     floatClass: 'float-slow-1'
   },
   {
     id: 'card-engineering',
-    title: 'Smart Engineering',
-    tagline: 'Engineering and project management.',
-    badge: 'ROBOTICS & BOMS',
-    image: '/images/industrial/industrial-robotics.webp',
+    title: 'Generative AI & ML',
+    tagline: 'Neural networks & LLM workflows.',
+    badge: 'AI / DEEP LEARNING',
+    image: '/images/tech/ai-neural-network.svg',
     accent: '#A855F7',
     delay: '0.25s',
     floatClass: 'float-slow-2'
   },
   {
     id: 'card-ai',
-    title: 'AI Business Intelligence',
-    tagline: 'Intelligent decisions powered by AI.',
-    badge: 'GROUNDED RAG',
-    image: '/images/industrial/control-systems.webp',
+    title: 'Data & Cybersecurity',
+    tagline: 'Zero-trust security & real-time BI.',
+    badge: 'ANALYTICS & SECURITY',
+    image: '/images/tech/data-analytics.svg',
     accent: '#34D399',
     delay: '0.4s',
     floatClass: 'float-slow-3'
