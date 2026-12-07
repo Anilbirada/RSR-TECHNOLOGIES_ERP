@@ -8,7 +8,7 @@ import {
   Filter, Download, MoreHorizontal, ClipboardList, ChartNoAxesCombined,
   Building2, Boxes, ShieldCheck, Check, AlertCircle, Eye, EyeOff, ChevronRight,
   Activity, Layers, Award, Sparkles, MapPin, Phone, Mail, FileSpreadsheet,
-  Lock, User, Building, ArrowRight, BookOpen
+  Lock, User, Building, ArrowRight, BookOpen, GraduationCap
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip,
@@ -21,6 +21,7 @@ import DesignerWorkspace from './components/DesignerWorkspace.jsx';
 import WorkerWorkbench from './components/WorkerWorkbench.jsx';
 import InstitutePublicSite from './components/InstitutePublicSite.jsx';
 import InstituteCmsModule from './components/InstituteCmsModule.jsx';
+import AcademyErpModule from './components/AcademyErpModule.jsx';
 
 const API = import.meta.env.VITE_API_URL || '/api';
 const IS_DEMO_ENABLED = import.meta.env.VITE_DEMO_MODE === 'true' || (!import.meta.env.PROD && import.meta.env.VITE_DEMO_MODE !== 'false' && import.meta.env.VITE_APP_ENV !== 'production');
@@ -29,6 +30,7 @@ const IS_DEMO_ENABLED = import.meta.env.VITE_DEMO_MODE === 'true' || (!import.me
 const nav = [
   ['CORE & GROWTH', [
     ['Dashboard', LayoutDashboard],
+    ['Institute ERP & LMS', GraduationCap],
     ['Institute CMS', BookOpen],
     ['Leads & CRM', Target],
     ['Customers', Users]
@@ -1123,6 +1125,11 @@ function App() {
               refresh={() => loadPage(page)}
               notify={notify}
               user={user}
+            />
+          ) : page === 'Institute ERP & LMS' ? (
+            <AcademyErpModule
+              request={request}
+              notify={notify}
             />
           ) : page === 'Institute CMS' ? (
             <InstituteCmsModule

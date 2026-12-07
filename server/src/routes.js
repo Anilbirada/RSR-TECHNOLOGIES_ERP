@@ -24,6 +24,7 @@ import departmentsRouter from './modules/staff/departments.routes.js';
 import designationsRouter from './modules/staff/designations.routes.js';
 import invitationsRouter from './modules/staff/invitations.routes.js';
 import instituteRouter from './modules/institute/institute.routes.js';
+import academyRouter from './modules/academy/academy.routes.js';
 
 import { getDashboardKpis } from './modules/reports/reports.service.js';
 
@@ -58,6 +59,7 @@ router.use('/auth', authRouter);
 
 // 3b. Public Institute Website + Admin CMS Router
 router.use('/institute', instituteRouter);
+router.use('/academy', academyRouter);
 
 // 4. Authenticated API Modules
 router.use(authenticate);
