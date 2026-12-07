@@ -41,8 +41,25 @@ export async function getAttendanceRecord(userId, date = null) {
 }
 
 export async function checkIn(userId) {
-  const emp = (await query('SELECT id FROM employees WHERE user_id = $1', [userId])).rows[0];
-  if (!emp) throw new Error('Employee profile not configured for user');
+  let emp = (await query('SELECT id FROM employees WHERE user_id = $1', [userId])).rows[0];
+  if (!emp) {
+    const userRes = await query('SELECT id, name, department FROM users WHERE id = $1', [userId]);
+    if (!userRes.rows[0]) {
+      const err = new Error('User account not found');
+      err.status = 404;
+      throw err;
+    }
+    const empCode = `EMP-${Date.now().toString().slice(-6)}`;
+    emp = (
+      await query(
+        `INSERT INTO employees (user_id, employee_code, designation, employment_status)
+         VALUES ($1, $2, $3, 'Active')
+         ON CONFLICT (user_id) DO UPDATE SET updated_at = now()
+         RETURNING id`,
+        [userId, empCode, userRes.rows[0].department || 'Staff']
+      )
+    ).rows[0];
+  }
 
   const res = await query(
     `INSERT INTO attendance (employee_id, work_date, check_in, status)

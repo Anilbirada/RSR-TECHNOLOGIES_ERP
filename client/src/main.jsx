@@ -458,7 +458,7 @@ function App() {
                         className="form-input"
                         value={login.email}
                         onChange={e => setLogin({ ...login, email: e.target.value })}
-                        placeholder="name@trivector.com"
+                        placeholder="name@rsrtechnologies.com"
                         required
                       />
                     </div>

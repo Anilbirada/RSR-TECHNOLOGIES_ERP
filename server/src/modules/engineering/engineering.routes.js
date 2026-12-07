@@ -77,7 +77,15 @@ router.get('/', wrap(async (req, res) => {
   res.json(projects);
 }));
 
+router.get('/projects', wrap(async (req, res) => {
+  const projects = await listProjects(req.query);
+  res.json(projects);
+}));
+
 router.get('/:id', wrap(async (req, res) => {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid project ID format' });
+  }
   const project = await getProjectById(req.params.id);
   if (!project) return res.status(404).json({ error: 'Project not found' });
   res.json(project);
