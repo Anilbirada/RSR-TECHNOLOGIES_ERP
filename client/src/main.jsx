@@ -21,7 +21,7 @@ import DesignerWorkspace from './components/DesignerWorkspace.jsx';
 import WorkerWorkbench from './components/WorkerWorkbench.jsx';
 
 const API = import.meta.env.VITE_API_URL || '/api';
-const IS_DEMO_ENABLED = import.meta.env.VITE_DEMO_MODE !== 'false' && import.meta.env.VITE_APP_ENV !== 'production';
+const IS_DEMO_ENABLED = import.meta.env.VITE_DEMO_MODE === 'true' || (!import.meta.env.PROD && import.meta.env.VITE_DEMO_MODE !== 'false' && import.meta.env.VITE_APP_ENV !== 'production');
 
 // Navigation Structure Grouped According to Enterprise Operations
 const nav = [
@@ -139,7 +139,7 @@ function App() {
   // Auth State (3D Flip Animation & Forms)
   const [isSignup, setIsSignup] = useState(false);
   const [flipAnim, setFlipAnim] = useState('');
-  const [login, setLogin] = useState({ email: 'admin@trivector.com', password: 'Admin@123' });
+  const [login, setLogin] = useState({ email: IS_DEMO_ENABLED ? 'admin@trivector.com' : '', password: '' });
   const [signup, setSignup] = useState({
     name: '',
     email: '',
@@ -2242,6 +2242,80 @@ function ServiceModule({ rows, loading, request, refresh, notify, user }) {
 // 9. LEADS & CRM MODULE
 // ==========================================================================
 function CrmModule({ rows, loading, request, refresh, notify }) {
+  const [trackingLead, setTrackingLead] = useState(null);
+  const [trackingDetail, setTrackingDetail] = useState(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [stageForm, setStageForm] = useState({ stage: 'New', next_follow_up: '' });
+  const [activityForm, setActivityForm] = useState({ type: 'Call', notes: '' });
+
+  const stageProgress = {
+    New: 15,
+    Contacted: 35,
+    Qualified: 55,
+    Proposal: 75,
+    Negotiation: 90,
+    Won: 100,
+    Lost: 100,
+  };
+
+  async function openTracking(lead) {
+    setTrackingLead(lead);
+    setStageForm({
+      stage: lead.stage || 'New',
+      next_follow_up: lead.next_follow_up ? String(lead.next_follow_up).slice(0, 10) : '',
+    });
+    setTrackingLoading(true);
+    try {
+      const data = await request(`/crm/${lead.id}`);
+      setTrackingDetail(data);
+    } catch (e) {
+      notify(e.message || 'Failed to load customer tracking details');
+    } finally {
+      setTrackingLoading(false);
+    }
+  }
+
+  async function saveStageUpdate() {
+    if (!trackingLead) return;
+    try {
+      await request(`/crm/${trackingLead.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          stage: stageForm.stage,
+          next_follow_up: stageForm.next_follow_up || null,
+        }),
+      });
+      notify('Customer tracking stage updated!');
+      const updated = await request(`/crm/${trackingLead.id}`);
+      setTrackingDetail(updated);
+      setTrackingLead(updated);
+      refresh();
+    } catch (e) {
+      notify(e.message || 'Failed to update stage');
+    }
+  }
+
+  async function addTrackingActivity(e) {
+    e.preventDefault();
+    if (!trackingLead || !activityForm.notes.trim()) return;
+    try {
+      await request(`/crm/${trackingLead.id}/activities`, {
+        method: 'POST',
+        body: JSON.stringify({
+          type: activityForm.type,
+          notes: activityForm.notes.trim(),
+        }),
+      });
+      setActivityForm({ type: 'Call', notes: '' });
+      notify('Tracking activity logged!');
+      const updated = await request(`/crm/${trackingLead.id}`);
+      setTrackingDetail(updated);
+      refresh();
+    } catch (e) {
+      notify(e.message || 'Failed to log activity');
+    }
+  }
+
   async function convertToCustomer(leadId) {
     if (!confirm('Convert this qualified lead into a permanent Customer Account?')) return;
     try {
@@ -2267,16 +2341,20 @@ function CrmModule({ rows, loading, request, refresh, notify }) {
               <th>Pipeline Stage</th>
               <th>Estimated Deal</th>
               <th>Next Follow-up</th>
+              <th>Customer Tracking</th>
               <th>Conversion Action</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map(l => (
+            {rows.map(l => {
+              const pct = stageProgress[l.stage] ?? 20;
+              const barColor = l.stage === 'Won' ? '#10B981' : l.stage === 'Lost' ? '#EF4444' : '#6366F1';
+              return (
               <tr key={l.id}>
                 <td><span className="cell-primary">{l.lead_no}</span></td>
                 <td>
                   <div className="cell-primary">{l.company_name}</div>
-                  <div className="cell-secondary">{l.industry || 'Industrial Manufacturing'}</div>
+                  <div className="cell-secondary">{l.industry || 'Enterprise Technology'}</div>
                 </td>
                 <td>
                   <div className="cell-primary">{l.contact_name}</div>
@@ -2287,7 +2365,25 @@ function CrmModule({ rows, loading, request, refresh, notify }) {
                 <td className="cell-amount" style={{ color: 'var(--primary-blue)', fontSize: 15 }}>
                   {money(l.estimated_value)}
                 </td>
-                <td>{l.next_follow_up || 'Scheduled'}</td>
+                <td>{l.next_follow_up ? String(l.next_follow_up).slice(0, 10) : 'Scheduled'}</td>
+                <td>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 130 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div style={{ flex: 1, height: 6, background: '#E2E8F0', borderRadius: 999, overflow: 'hidden' }}>
+                        <div style={{ width: `${pct}%`, height: '100%', background: barColor, borderRadius: 999, transition: 'width 0.3s ease' }} />
+                      </div>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>{pct}%</span>
+                    </div>
+                    <LiquidButton
+                      variant="primary"
+                      size="sm"
+                      icon={Activity}
+                      onClick={() => openTracking(l)}
+                    >
+                      Track Customer
+                    </LiquidButton>
+                  </div>
+                </td>
                 <td>
                   {l.stage !== 'Won' && (
                     <LiquidButton
@@ -2301,10 +2397,156 @@ function CrmModule({ rows, loading, request, refresh, notify }) {
                   )}
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
+
+      {trackingLead && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+          onClick={() => setTrackingLead(null)}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 16,
+              width: '100%',
+              maxWidth: 640,
+              maxHeight: '88vh',
+              overflowY: 'auto',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              padding: 24,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#6366F1', letterSpacing: '0.08em' }}>
+                  CUSTOMER TRACKING · {trackingLead.lead_no}
+                </div>
+                <h3 style={{ margin: '4px 0 2px', fontSize: 20, fontWeight: 800, color: '#0F172A' }}>
+                  {trackingLead.company_name}
+                </h3>
+                <div style={{ fontSize: 13, color: '#64748B' }}>
+                  {trackingLead.contact_name} · {trackingLead.email} · {trackingLead.phone}
+                </div>
+              </div>
+              <button
+                onClick={() => setTrackingLead(null)}
+                style={{
+                  border: 'none',
+                  background: '#F1F5F9',
+                  borderRadius: 8,
+                  padding: '6px 10px',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  color: '#475569',
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 10, alignItems: 'end', background: '#F8FAFC', padding: 14, borderRadius: 12, marginBottom: 18 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4 }}>PIPELINE STAGE</label>
+                <select
+                  value={stageForm.stage}
+                  onChange={(e) => setStageForm({ ...stageForm, stage: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: 13 }}
+                >
+                  {['New', 'Contacted', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'].map((st) => (
+                    <option key={st} value={st}>{st}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4 }}>NEXT FOLLOW-UP</label>
+                <input
+                  type="date"
+                  value={stageForm.next_follow_up}
+                  onChange={(e) => setStageForm({ ...stageForm, next_follow_up: e.target.value })}
+                  style={{ width: '100%', padding: '7px 10px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: 13 }}
+                />
+              </div>
+              <LiquidButton variant="primary" size="sm" onClick={saveStageUpdate}>
+                Save Stage
+              </LiquidButton>
+            </div>
+
+            <form onSubmit={addTrackingActivity} style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+              <select
+                value={activityForm.type}
+                onChange={(e) => setActivityForm({ ...activityForm, type: e.target.value })}
+                style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: 13, minWidth: 110 }}
+              >
+                {['Call', 'Email', 'Meeting', 'Demo', 'Follow-up'].map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+              <input
+                type="text"
+                placeholder="Log customer interaction, call summary, or next step..."
+                value={activityForm.notes}
+                onChange={(e) => setActivityForm({ ...activityForm, notes: e.target.value })}
+                style={{ flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: 13 }}
+              />
+              <LiquidButton type="submit" variant="success" size="sm">
+                Log Activity
+              </LiquidButton>
+            </form>
+
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 10 }}>
+                ACTIVITY TIMELINE
+              </div>
+              {trackingLoading ? (
+                <div style={{ padding: 20, textAlign: 'center', color: '#64748B', fontSize: 13 }}>Loading tracking timeline...</div>
+              ) : (trackingDetail?.activities || []).length === 0 ? (
+                <div style={{ padding: 20, textAlign: 'center', color: '#94A3B8', fontSize: 13, background: '#F8FAFC', borderRadius: 10 }}>
+                  No tracking activities logged yet. Add the first interaction above.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {trackingDetail.activities.map((act) => (
+                    <div
+                      key={act.id}
+                      style={{
+                        borderLeft: '3px solid #6366F1',
+                        background: '#F8FAFC',
+                        padding: '10px 14px',
+                        borderRadius: '0 10px 10px 0',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', textTransform: 'uppercase' }}>
+                          {act.type}
+                        </span>
+                        <span style={{ fontSize: 11, color: '#64748B' }}>
+                          {act.created_at ? new Date(act.created_at).toLocaleString() : ''}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 13, color: '#1E293B' }}>{act.notes}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from './middleware/auth.js';
+import { query } from './db.js';
 
 // Import modular routers
 import authRouter from './modules/auth/auth.routes.js';
@@ -27,14 +28,25 @@ import { getDashboardKpis } from './modules/reports/reports.service.js';
 
 const router = Router();
 
-// 1. Unauthenticated Health & Readiness Check
-router.get('/health', (_req, res) => {
-  res.json({
-    ok: true,
-    service: 'RSR Technologies Enterprise API',
-    version: '2.0.0',
-    timestamp: new Date().toISOString()
-  });
+// 1. Unauthenticated Health & Readiness Check (verifies DB connectivity)
+router.get('/health', async (_req, res) => {
+  try {
+    await query('SELECT 1');
+    res.json({
+      ok: true,
+      db: 'connected',
+      service: 'RSR Technologies Enterprise API',
+      version: '2.0.0',
+      timestamp: new Date().toISOString()
+    });
+  } catch (_err) {
+    res.status(503).json({
+      ok: false,
+      db: 'disconnected',
+      service: 'RSR Technologies Enterprise API',
+      timestamp: new Date().toISOString()
+    });
+  }
 });
 
 // 2. Public Onboarding & Invitations Router (token verification & password setup)

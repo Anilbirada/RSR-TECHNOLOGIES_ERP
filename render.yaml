@@ -1,12 +1,12 @@
-# Render Blueprint Specification for Trivector 360
+# Render Blueprint Specification for RSR Technologies
 # https://render.com/docs/blueprint-spec
 
 version: "1"
 
 databases:
-  - name: trivector360-db
-    databaseName: trivector360
-    user: trivector_user
+  - name: rsr-technologies-db
+    databaseName: rsr_technologies
+    user: rsr_user
     plan: free
     region: oregon
     ipAllowList: [] # allow all connections
@@ -14,12 +14,12 @@ databases:
 services:
   # Unified Web Service (API + React SPA)
   - type: web
-    name: trivector360
+    name: rsr-technologies-erp
     runtime: node
     plan: free
     region: oregon
     buildCommand: npm run build
-    startCommand: npm run init:db && npm start
+    startCommand: npm run migrate --prefix server && npm start
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
@@ -29,7 +29,7 @@ services:
         value: 10000
       - key: DATABASE_URL
         fromDatabase:
-          name: trivector360-db
+          name: rsr-technologies-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true

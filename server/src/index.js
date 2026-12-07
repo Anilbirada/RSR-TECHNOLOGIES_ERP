@@ -18,6 +18,12 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Ensure JWT_SECRET is configured in production
+if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.includes('replace-with'))) {
+  console.error('FATAL: A strong JWT_SECRET must be set in production.');
+  process.exit(1);
+}
+
 // Security headers (allow SPA assets and embedded previews)
 app.use(helmet({
   contentSecurityPolicy: false,
@@ -25,13 +31,18 @@ app.use(helmet({
 }));
 
 // CORS Configuration
-const allowedOrigins = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(s => s.trim()) : ['http://localhost:5173', 'http://localhost:3000'];
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map(s => s.trim())
+  : ['http://localhost:5173', 'http://localhost:3000'];
+if (process.env.RENDER_EXTERNAL_URL) {
+  allowedOrigins.push(process.env.RENDER_EXTERNAL_URL);
+}
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
       return callback(null, true);
     }
-    return callback(null, true);
+    return callback(new Error('CORS origin not allowed'), false);
   },
   credentials: true
 }));
@@ -39,9 +50,9 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-// Rate limiting for auth (active in production to protect against brute-force)
+// Rate limiting for auth endpoints in production
 if (process.env.NODE_ENV === 'production') {
-  app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
+  app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false }));
 }
 
 // REST API routes
@@ -81,19 +92,20 @@ async function bootstrapDatabase() {
     `);
 
     if (!checkTable.rows[0]?.exists) {
-      console.log('🔄 First boot on Render / Cloud: Running database migrations...');
+      console.log('🔄 First boot: Running database migrations...');
       await runMigrations();
-      console.log('🌱 Seeding enterprise base data & roles...');
+      console.log('🌱 Seeding enterprise base roles & departments...');
       await runEnterpriseSeed();
-      console.log('🌱 Seeding complete industrial demo dataset...');
-      await runDemoSeed();
-    } else {
-      // Ensure admin@trivector.com exists with Admin@123
+      if (process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_SEED === 'true') {
+        console.log('🌱 Seeding development demo dataset...');
+        await runDemoSeed();
+      }
+    } else if (process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_SEED === 'true') {
       const checkAdmin = await pool.query(
         `SELECT id FROM users WHERE lower(email) = 'admin@trivector.com' LIMIT 1`
       );
       if (!checkAdmin.rows.length) {
-        console.log('🌱 admin@trivector.com missing: auto-seeding demo credentials...');
+        console.log('🌱 Development mode: auto-seeding demo credentials...');
         await runDemoSeed();
       }
     }
