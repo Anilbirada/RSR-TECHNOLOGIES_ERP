@@ -109,7 +109,7 @@ export async function ensureInstituteDefaults() {
         address: 'Admin-configurable: Update verified campus address in Admin CMS',
         phone: 'Admin-configurable: Update official phone number',
         email: 'admissions@rsrtechnologies.com',
-        website: 'https://rsrtechnologies.com',
+        website: 'https://www.rsrtechnologies.co.in',
         working_hours: 'Mon - Sat: 9:00 AM - 6:00 PM (Confirm in Admin CMS)',
         whatsapp: '',
         maps_url: '',
